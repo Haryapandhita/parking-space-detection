@@ -1,0 +1,19 @@
+# downloaded / generated data (PKLot is downloaded at runtime, not redistributed)
+data/pklot_raw/
+data/pklot_subset/
+data/robustness/
+*.cache
+
+# training runs: keep plots, drop duplicate weights
+results/runs/**/weights/
+yolo26n.pt
+*.pt
+!models/best.pt
+
+# system
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.pytest_cache/
+flagged/
+.gradio/

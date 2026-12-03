@@ -1,67 +1,92 @@
-# parking-space-detection
-For my ITAI 1378 Computer Vision final project
+# Smart Parking Availability Detector
 
-## Project Tier
-Tier 1: One model (YOLO), one job (find parking spaces and label each empty or occupied).
+**ITAI 1378 Computer Vision and AI: Final Project (The Build)** · Mourinho Hernanto · **Tier 1**
 
-## Problem Statement
-A full 17 hours per driver in a major U.S. city are estimated to be spent annually looking for parking.
-Drivers and campus drivers may waste considerable time trying to find parking, which wastes fuel and can lead to significant frustration.
-Campus parking office or lot owners may see many benefits of tackling this problem as well, as current solutions often rely on on-the-ground sensors
-that are costly to install or detect lot availability through imprecise estimation.
+A fixed parking-lot camera image goes in. Every parking space is labelled **empty** (green) or **occupied** (red), and the system outputs **"Free X of Y"**, an annotated image and a row in a CSV log.
 
-## Solution Overview
-The proposed model uses CCTV top-view footage in the parking area, identifies vehicles that are already parked in the parking slots and those vacant with the use of YOLOv8 model, then 
-produces a labeled image that counts the available parking spots. With this, drivers and the managers may easily identify the number of vacant spots inside the premises at ease without the need to roam around.
+| | Link |
+|---|---|
+| ▶️ Demo video | **DEMO_VIDEO_LINK** |
+| 📓 Main notebook (Colab) | [notebooks/Smart_Parking_Final.ipynb](https://colab.research.google.com/github/Haryapandhita/parking-space-detection/blob/main/notebooks/Smart_Parking_Final.ipynb) |
+| 📊 Slides | [docs/presentation.pdf](docs/presentation.pdf) |
+| 🤖 AI usage log | [docs/AI_usage_log.md](docs/AI_usage_log.md) |
+| 📐 Midterm Blueprint | [docs/blueprint_midterm.pptx](docs/blueprint_midterm.pptx) |
 
-## Technical Approach
-- CV Technique: Object detection
-- Model Architecture: CNN-based YOLO
-- Model: YOLOv8 small (YOLOv8s)
-- How we will use it: Transfer learning
-- Framework: Ultralytics
-- Why this approach: YOLOv8 is extremely efficient and simple to deploy on free Colab GPU's.
-- In addition, it is also capable of handling a large number of small object detections within one frame.
+---
 
-## Dataset
-- Source: PKLot
-- Size: 12,416 images
-- Labels: Bounding boxes with two classes, empty and occupied.
-- Link: https://public.roboflow.com/object-detection/pklot
+## The problem
+Drivers lose time circling lots looking for a free space (INRIX 2017: ~17 hours and $345 per driver per year in the U.S.). Per-space sensors are expensive. One camera that is already watching the lot can do the same job.
 
-## Success Metrics (what we will measure and expect)
-- Primary: mAP50 at least 0.90 on the test split.
-- Secondary: Under 1 second per image.
+## What I built
+```
+Camera image ──► YOLO26n (fine-tuned on PKLot) ──► empty / occupied boxes
+             ──► de-duplication + counting ──► annotated image + "Free X of Y" + CSV log
+                                              └─► Gradio web demo
+```
 
-## Milestone Plan
-| Phase | Done when | 16-Week Term | 10-Week Term | What this looks like for my project |
-|---|---|---|---|---|
-| **Blueprint** | Proposal submitted and presented | Week 10 | Week 5 | Slides, GitHub repo, README, AI usage log started |
-| **First Working Demo** | A pretrained model runs end to end on 5 to 10 sample images | Week 11 | Week 6 | Run pretrained YOLO on parking images in Colab, show the boxes, commit the notebook (this is your untouched fallback) |
-| **Make It Yours** | System works on your problem with your data | Weeks 12 to 13 | Weeks 7 to 8 | Download PKLot dataset, sample about 3,000 images, fine-tune YOLO, save checkpoints to Drive, write the counting and output logic, take 30 to 50 own photos |
-| **Improve and Measure** | Metrics recorded, failures understood | Week 14 | Week 9 | Measure mAP50, precision, recall, and speed on the test split, test on your own photos, collect failure cases, try one or two fixes (such as a different confidence threshold), measure again |
-| **Build** | Final submitted | Week 15 | Week 10 | Demo video (3 to 5 minutes), updated README, final slides, finished AI usage log |
+## Results on the test split (images the model never saw)
+RESULTS_TABLE
 
-## Resources
-- Compute: Colab / Kaggle
-- Cost: $0, free tier or open source only
+Full numbers: [`results/metrics.json`](results/metrics.json) · per-image counts: [`results/test_counts.csv`](results/test_counts.csv) · robustness: [`results/robustness.csv`](results/robustness.csv)
 
-## Risks and Mitigation
-| Risk | Probability | Plan B |
-|---|---|---|
-| The model works on the PKLot cameras but fails on a different lot or angle (domain shift) | High | Test on 30 to 50 photos and report the gap honestly. If the gap is large, label a small set of images in Roboflow and fine-tune lightly, or state clearly that the system is scoped to fixed-camera views like PKLot's. |
-| Training fails, Colab disconnects, or data handling takes too long | Med | Save checkpoints to Google Drive and switch to Kaggle if needed. If training still fails, fall back to the pretrained model that counts cars, and put effort into the application logic and evaluation. This matches the Project Guide's recovery plan. |
+## How it works
+- **Technique:** object detection (one pass finds every space and labels it).
+- **Model:** Ultralytics **YOLO26n**: a small, single-stage CNN detector (2.4 M parameters).
+- **Training:** transfer learning from COCO-pretrained weights, 30 epochs, 640 px, batch 16, early stopping (patience 10), seed 42, Colab T4 GPU.
+- **Application logic** (`src/parking/detector.py`): confidence threshold 0.40, de-duplication when one spot gets both an *empty* and an *occupied* box (keep the more confident one), counting, drawing, CSV logging.
+- **Baseline:** the same YOLO26n with its original COCO weights, counting cars/trucks/buses/motorcycles only. It cannot find spaces, so to give a free count it has to be told the true number of spaces.
 
-## Demo Video
-[Link goes here at the Final]
+## Data
+- **PKLot** (Almeida et al., 2015), via Roboflow Universe (`brad-dwyer/pklot-1tros`), **CC BY 4.0**. 12,416 images from fixed cameras over 3 lots (sunny, cloudy, rainy), boxes labelled `space-empty` / `space-occupied`.
+- **Subset used** (fixed seed 42): **2,400 train / 300 validation / 300 test** images, each from PKLot's own split, so test images are never used for training.
+- The data is **downloaded at runtime** with a Roboflow API key and is not stored in this repo. Details: [`data/README.md`](data/README.md).
 
-## AI Usage Log
-See docs/AI_usage_log.md
+## Repository structure
+```
+├── notebooks/Smart_Parking_Final.ipynb   end-to-end Colab notebook (data → train → evaluate → demo)
+├── src/parking/                          the system
+│   ├── config.py      settings and Blueprint targets
+│   ├── data.py        PKLot download + subset + label counting
+│   ├── train.py       YOLO26n fine-tuning
+│   ├── detector.py    ParkingDetector (detect, count, annotate, log) + COCO car-counter baseline
+│   └── evaluate.py    mAP, counting error, speed, robustness, failure cases
+├── src/app.py                            Gradio live demo
+├── models/best.pt                        fine-tuned weights
+├── results/                              metrics, tables, sample predictions, failure cases, training curves
+├── docs/                                 slides, AI usage log, Blueprint
+├── tests/                                quick tests on a tiny synthetic dataset (no GPU needed)
+└── requirements.txt
+```
 
-## Current Status
-- [x] Repository created
-- [ ] Proposal submitted
-- [ ] First working demo
-- [ ] System works on our data
-- [ ] Metrics measured
-- [ ] Final submitted
+## Run it
+**Colab (recommended):** open the notebook link above → `Runtime → Change runtime type → T4 GPU` → add your Roboflow key as a Colab secret named `ROBOFLOW_API_KEY` → `Run all` (≈40–60 min).
+
+**Locally, with the trained weights:**
+```bash
+pip install -r requirements.txt
+python src/app.py --weights models/best.pt          # opens the web demo
+python -m pytest tests -q                           # quick tests
+```
+```python
+import sys; sys.path.insert(0, "src")
+from parking import ParkingDetector
+det = ParkingDetector("models/best.pt")
+result, image = det.process("lot.jpg", out_dir="results/app_output", log_csv="results/parking_log.csv")
+print(result.summary)    # e.g. "Free 12 of 40"
+```
+
+## What changed from the Blueprint
+CHANGES_TABLE
+
+## Limitations
+- PKLot has only 3 lots and fixed, elevated cameras. Test images come from the same cameras as training, so the test score is an upper bound for a new lot.
+- The system has no notion of a fixed space map: a space it misses is simply not counted, so "Y" can be lower than the real number of spaces.
+- No own photos were tested. Robustness was measured with simulated night, blur, fog, rain and low resolution instead.
+
+## Next steps
+Test on a real campus lot and fine-tune on a few labelled frames from it, add a fixed space map so missed spaces still count, run on a live video stream, and push the free count to a simple web or phone page.
+
+## Acknowledgments
+- Dataset: Almeida, P., Oliveira, L. S., Silva Jr, E., Britto Jr, A., Koerich, A. *PKLot – A robust dataset for parking lot classification*, Expert Systems with Applications 42(11), 2015. CC BY 4.0.
+- Model and training framework: [Ultralytics](https://github.com/ultralytics/ultralytics).
+- AI assistance is documented in [docs/AI_usage_log.md](docs/AI_usage_log.md).
