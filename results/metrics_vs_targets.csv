@@ -1,0 +1,7 @@
+Metric,Blueprint target,Achieved,Met?
+mAP50 (test split),≥ 0.90,0.993,✅
+Speed per image (T4 GPU),< 1 s,0.017 s,✅
+Speed per image (CPU),< 1 s,0.100 s,✅
+Precision / Recall,no target,0.997 / 0.998,
+Free-space count error (MAE),no target,0.29 spaces,
+Baseline free-count error (MAE),no target,17.04 spaces,

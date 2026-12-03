@@ -1,0 +1,41 @@
+{
+  "detection": {
+    "mAP50": 0.992711707152047,
+    "mAP50_95": 0.8878424306940851,
+    "precision": 0.9972910984612793,
+    "recall": 0.9979705470730066,
+    "mAP50_empty": 0.9898540832340069,
+    "mAP50_occupied": 0.995569331070087
+  },
+  "counting": {
+    "free_count_MAE": 0.29,
+    "free_count_exact_%": 78.7,
+    "free_count_within_2_%": 98.3,
+    "occupied_count_MAE": 0.42,
+    "spaces_found_%": 101.0,
+    "avg_spaces_per_image": 54.9
+  },
+  "baseline_counting": {
+    "free_count_MAE": 17.04,
+    "free_count_exact_%": 25.3,
+    "free_count_within_2_%": 46.3,
+    "occupied_count_MAE": 17.41,
+    "spaces_found_%": 100.0,
+    "avg_spaces_per_image": 54.9
+  },
+  "speed_gpu": {
+    "device": "default",
+    "images": 50,
+    "mean_s": 0.0167,
+    "p95_s": 0.0198,
+    "fps": 60.0
+  },
+  "speed_cpu": {
+    "device": "cpu",
+    "images": 20,
+    "mean_s": 0.0996,
+    "p95_s": 0.1116,
+    "fps": 10.0
+  },
+  "conf_threshold": 0.4
+}

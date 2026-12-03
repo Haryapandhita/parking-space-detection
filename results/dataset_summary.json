@@ -1,0 +1,38 @@
+{
+  "train": {
+    "available": 8690,
+    "used": 2400
+  },
+  "val": {
+    "available": 2483,
+    "used": 300
+  },
+  "test": {
+    "available": 1242,
+    "used": 300
+  },
+  "classes": [
+    "space-empty",
+    "space-occupied"
+  ],
+  "boxes": {
+    "train": {
+      "empty": 73119,
+      "occupied": 63417,
+      "images": 2400,
+      "spaces_per_image": 56.9
+    },
+    "val": {
+      "empty": 8362,
+      "occupied": 8010,
+      "images": 300,
+      "spaces_per_image": 54.6
+    },
+    "test": {
+      "empty": 8103,
+      "occupied": 8377,
+      "images": 300,
+      "spaces_per_image": 54.9
+    }
+  }
+}

@@ -1,0 +1,7 @@
+condition,mAP50,free_count_MAE,spaces_found_%
+original,1.0,0.3,100.4
+night (dark),1.0,0.45,100.5
+blur,0.989,2.61,102.6
+fog,0.999,0.75,100.5
+rain,0.999,0.42,100.5
+low resolution,0.778,29.76,30.0
