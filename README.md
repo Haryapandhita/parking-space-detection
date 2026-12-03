@@ -6,7 +6,7 @@ A fixed parking-lot camera image goes in. Every parking space is labelled **empt
 
 | | Link |
 |---|---|
-| ▶️ Demo video | **DEMO_VIDEO_LINK** |
+| ▶️ Demo video | [youtu.be/fFsXcThD3qI](https://youtu.be/fFsXcThD3qI) |
 | ⚡ Live demo only (Colab, ~2 min, no GPU) | [notebooks/Live_Demo.ipynb](https://colab.research.google.com/github/Haryapandhita/parking-space-detection/blob/main/notebooks/Live_Demo.ipynb) |
 | 📓 Main notebook (Colab) | [notebooks/Smart_Parking_Final.ipynb](https://colab.research.google.com/github/Haryapandhita/parking-space-detection/blob/main/notebooks/Smart_Parking_Final.ipynb) |
 | 📊 Slides | [docs/presentation.pdf](docs/presentation.pdf) |
